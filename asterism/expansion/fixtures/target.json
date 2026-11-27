@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "source": "target.txt",
+  "published_on": "2026-03-05",
+  "candidates": [
+    {"id": "updated-target", "subject": "Orbit Studio", "work": "Lantern Film", "predicate": "financing_target", "event_on": "2026-03-04", "money_original": "up to ₹18 crore", "quotation": "On 2026-03-04, Orbit Studio announced it plans to seek up to ₹18 crore for Lantern Film."}
+  ]
+}

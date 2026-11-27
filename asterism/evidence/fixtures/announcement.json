@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "source": "announcement.txt",
+  "published_on": "2026-02-22",
+  "candidates": [
+    {
+      "id": "target",
+      "subject": "Orbit Studio",
+      "work": "Lantern Film",
+      "predicate": "financing_target",
+      "event_on": "2026-02-20",
+      "money_original": "up to ₹127.50 crore",
+      "quotation": "On 2026-02-20, Orbit Studio announced it plans to seek up to ₹127.50 crore for Lantern Film."
+    },
+    {
+      "id": "receipt",
+      "subject": "Orbit Studio",
+      "work": "Lantern Film",
+      "predicate": "financing_receipt",
+      "event_on": "2026-02-21",
+      "money_original": "₹40.25 crore",
+      "quotation": "On 2026-02-21, Orbit Studio confirmed it received ₹40.25 crore for Lantern Film."
+    },
+    {
+      "id": "wrong-amount",
+      "subject": "Orbit Studio",
+      "work": "Lantern Film",
+      "predicate": "financing_target",
+      "event_on": "2026-02-20",
+      "money_original": "up to ₹127 crore",
+      "quotation": "On 2026-02-20, Orbit Studio announced it plans to seek up to ₹127.50 crore for Lantern Film."
+    },
+    {
+      "id": "wrong-date",
+      "subject": "Orbit Studio",
+      "work": "Lantern Film",
+      "predicate": "financing_target",
+      "event_on": "2026-02-19",
+      "money_original": "up to ₹127.50 crore",
+      "quotation": "On 2026-02-20, Orbit Studio announced it plans to seek up to ₹127.50 crore for Lantern Film."
+    },
+    {
+      "id": "wrong-subject",
+      "subject": "Other Studio",
+      "work": "Lantern Film",
+      "predicate": "financing_target",
+      "event_on": "2026-02-20",
+      "money_original": "up to ₹127.50 crore",
+      "quotation": "On 2026-02-20, Orbit Studio announced it plans to seek up to ₹127.50 crore for Lantern Film."
+    },
+    {
+      "id": "wrong-work",
+      "subject": "Orbit Studio",
+      "work": "Other Film",
+      "predicate": "financing_target",
+      "event_on": "2026-02-20",
+      "money_original": "up to ₹127.50 crore",
+      "quotation": "On 2026-02-20, Orbit Studio announced it plans to seek up to ₹127.50 crore for Lantern Film."
+    },
+    {
+      "id": "forged-quote",
+      "subject": "Orbit Studio",
+      "work": "Lantern Film",
+      "predicate": "financing_receipt",
+      "event_on": "2026-02-23",
+      "money_original": "₹90 crore",
+      "quotation": "On 2026-02-23, Orbit Studio confirmed it received ₹90 crore for Lantern Film."
+    },
+    {
+      "id": "unproven-receipt",
+      "subject": "Orbit Studio",
+      "work": "Lantern Film",
+      "predicate": "financing_receipt",
+      "event_on": "2026-02-20",
+      "money_original": "₹127.50 crore",
+      "quotation": "On 2026-02-20, Orbit Studio announced it plans to seek up to ₹127.50 crore for Lantern Film."
+    },
+    {
+      "id": "undisclosed",
+      "subject": "Quiet Studio",
+      "work": "Harbor Film",
+      "predicate": "financing_target",
+      "event_on": "2026-02-20",
+      "money_original": "up to ₹6 crore",
+      "quotation": "On 2026-02-20, Quiet Studio stated financing terms for Harbor Film remain undisclosed."
+    },
+    {
+      "id": "conflict",
+      "subject": "Echo Studio",
+      "work": "Hill Film",
+      "predicate": "financing_target",
+      "event_on": "2026-02-20",
+      "money_original": "up to ₹5 crore",
+      "quotation": "On 2026-02-20, Echo Studio announced it plans to seek up to ₹5 crore for Hill Film."
+    },
+    {
+      "id": "negative-receipt",
+      "subject": "Meadow Studio",
+      "work": "Grove Film",
+      "predicate": "financing_receipt",
+      "event_on": "2026-02-20",
+      "money_original": "₹2 crore",
+      "quotation": "On 2026-02-20, Meadow Studio stated it had not received financing for Grove Film."
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "source": "corroboration.txt",
+  "published_on": "2026-03-06",
+  "candidates": [
+    {"id": "repeat-receipt", "subject": "Orbit Studio", "work": "Lantern Film", "predicate": "financing_receipt", "event_on": "2026-03-02", "money_original": "₹44 crore", "quotation": "On 2026-03-02, Orbit Studio confirmed it received ₹44 crore for Lantern Film."}
+  ]
+}

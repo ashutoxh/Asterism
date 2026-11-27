@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>Asterism</title>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/graph.css">
+    <link rel="stylesheet" href="/engineering.css">
+    <link rel="stylesheet" href="/investigations.css">
+    <link rel="stylesheet" href="/paths.css">
+    <link rel="stylesheet" href="/live.css">
+    <link rel="stylesheet" href="/settings.css">
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <dialog id="workspace-locked" aria-labelledby="workspace-locked-title">
+      <h2 id="workspace-locked-title">Private workspace</h2>
+      <p>Open the private link from the running Asterism server to access your investigations.</p>
+    </dialog>
+    <a class="skip-link" id="skip-link" href="#workspace">Skip to workspace</a>
+    <header class="topbar" id="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span> Asterism</div>
+      <div class="topbar-actions">
+        <button type="button" id="toggle-investigations" class="investigations-trigger" aria-controls="investigation-sidebar" aria-expanded="false">Investigations</button>
+        <button type="button" id="open-provider-settings" class="settings-secondary" aria-haspopup="dialog" aria-controls="provider-settings-dialog" hidden>Settings</button>
+      </div>
+    </header>
+
+    <div class="investigation-shell">
+    <div id="investigations-backdrop" class="investigations-backdrop" hidden></div>
+    <aside id="investigation-sidebar" class="investigation-sidebar" aria-labelledby="investigations-heading">
+      <header class="investigations-header">
+        <h2 id="investigations-heading">Saved investigations</h2>
+        <button type="button" id="close-investigations" class="close-button investigations-close" aria-label="Close saved investigations"><span aria-hidden="true">×</span></button>
+      </header>
+      <button type="button" class="investigations-new" id="new-investigation" aria-controls="investigation-form" aria-expanded="false" disabled>New investigation</button>
+      <form class="investigation-form" id="investigation-form" aria-labelledby="new-investigation" hidden>
+        <div id="investigation-live-fields" class="investigation-fields">
+          <label for="investigation-question">Research question</label>
+          <textarea id="investigation-question" name="question" rows="3" maxlength="4000" required></textarea>
+          <label for="investigation-keywords">Keywords <span>(optional)</span></label>
+          <input type="text" id="investigation-keywords" name="keywords" aria-describedby="investigation-keywords-help" maxlength="500">
+          <p class="investigations-note" id="investigation-keywords-help">Separate keywords with commas. You can edit them before starting.</p>
+        </div>
+        <label for="investigation-title">Title <span id="investigation-title-optional">(optional)</span></label>
+        <input type="text" id="investigation-title" name="title" maxlength="160">
+        <p class="investigations-note" id="investigation-plan-help">Send your question to the planning provider to draft a plan. Web search starts after you approve it.</p>
+        <div class="investigation-actions">
+          <button type="submit" class="primary-action" id="save-investigation" aria-describedby="investigation-plan-help">Review search plan</button>
+          <button type="button" class="text-action" id="cancel-investigation">Cancel</button>
+        </div>
+        <p class="investigations-error" id="investigation-create-error" role="alert" hidden></p>
+      </form>
+      <p class="investigations-note" id="investigations-status" role="status">Loading saved investigations…</p>
+      <button type="button" class="text-action" id="reload-investigations" hidden>Retry loading</button>
+      <nav aria-label="Saved investigations">
+        <ul class="investigations-list" id="investigations-list" role="list"></ul>
+      </nav>
+      <dialog class="investigation-delete-dialog" id="delete-investigation-dialog" aria-labelledby="delete-investigation-heading" aria-describedby="delete-investigation-description">
+        <h2 id="delete-investigation-heading">Delete investigation?</h2>
+        <p id="delete-investigation-description"></p>
+        <p class="investigations-error" id="investigation-delete-error" role="alert" hidden></p>
+        <div class="investigation-actions">
+          <button type="button" class="text-action" id="cancel-delete-investigation" autofocus>Cancel</button>
+          <button type="button" class="investigations-delete-confirm" id="confirm-delete-investigation">Delete investigation</button>
+        </div>
+      </dialog>
+    </aside>
+
+    <main id="workspace" tabindex="-1">
+      <header class="workspace-header" id="workspace-header">
+        <div>
+          <h1 id="project-title">Research workspace</h1>
+          <p id="investigation-context" hidden></p>
+        </div>
+        <div class="search-toolbar" id="search-toolbar">
+          <div class="search-field">
+            <label class="sr-only" for="search">Search published findings</label>
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="search" type="search" placeholder="Search names, amounts, dates…" autocomplete="off" enterkeyhint="search" aria-keyshortcuts="/" disabled>
+            <kbd id="search-shortcut" aria-hidden="true">/</kbd>
+            <button id="clear-search" type="button" aria-label="Clear search" hidden>×</button>
+          </div>
+          <div class="filter-select">
+            <label class="sr-only" for="relationship-filter">Connection type</label>
+            <select id="relationship-filter" disabled>
+              <option value="">All connections</option>
+            </select>
+          </div>
+        </div>
+      </header>
+
+      <div class="revision-bar" id="revision-bar" hidden>
+        <p id="revision-context" role="status" tabindex="-1"></p>
+        <button type="button" class="text-action" id="return-current" hidden>Return to current</button>
+      </div>
+
+      <div class="workspace-grid" id="workspace-grid">
+        <aside class="scope-panel" id="scope-panel" aria-labelledby="scope-heading">
+          <button type="button" id="toggle-scope" aria-controls="scope-content" aria-expanded="true">Scope &amp; run</button>
+          <div class="scope-content" id="scope-content">
+            <section>
+              <h2 id="scope-heading">Scope</h2>
+              <p id="scope-state" class="scope-state" role="status">Loading scope…</p>
+              <p id="scope-question" class="scope-question" hidden></p>
+              <button type="button" class="primary-action scope-action" id="approve" hidden>Approve scope</button>
+            </section>
+            <section class="run-section" aria-labelledby="run-heading">
+              <h2 id="run-heading">Research run</h2>
+              <p id="run-state" class="run-state" role="status">Checking status…</p>
+              <p id="run-detail" class="scope-detail" hidden></p>
+              <button type="button" class="primary-action scope-action" id="run" hidden>Run investigation</button>
+            </section>
+            <div id="workspace-error" class="workspace-error" role="alert" hidden>
+              <p id="workspace-error-message"></p>
+              <button type="button" class="text-action" id="retry" hidden>Retry loading</button>
+            </div>
+          </div>
+        </aside>
+
+        <section class="board-panel" id="board-panel" aria-labelledby="view-heading">
+          <header class="board-header">
+            <h2 id="view-heading" class="sr-only">Investigation findings</h2>
+            <div class="tabs" role="tablist" aria-label="Investigation views">
+              <button type="button" id="tab-map" role="tab" aria-controls="map-view" aria-selected="true">Map</button>
+              <button type="button" id="tab-findings" role="tab" aria-controls="findings-view" aria-selected="false" tabindex="-1">Findings</button>
+              <button type="button" id="tab-research" role="tab" aria-controls="research-view" aria-selected="false" tabindex="-1" hidden>Research</button>
+              <button type="button" id="tab-review" role="tab" aria-controls="review-view" aria-selected="false" tabindex="-1" hidden>Review evidence</button>
+              <button type="button" id="tab-report" role="tab" aria-controls="report-view" aria-selected="false" tabindex="-1">Report</button>
+              <button type="button" id="tab-history" role="tab" aria-controls="history-view" aria-selected="false" tabindex="-1">History</button>
+              <button type="button" id="tab-engineering" role="tab" aria-controls="engineering-view" aria-selected="false" tabindex="-1">Engineering</button>
+            </div>
+            <p class="result-count" id="result-count" aria-live="polite"></p>
+          </header>
+
+          <section id="map-view" class="map-view" role="tabpanel" aria-labelledby="tab-map" tabindex="0" aria-busy="true">
+            <header class="map-intro">
+              <h2>Relationship map</h2>
+            </header>
+            <section id="path-explorer" hidden></section>
+            <div id="graph" class="graph"></div>
+            <p id="map-empty" class="empty-state">Loading investigation…</p>
+          </section>
+
+          <section id="findings-view" class="findings-view" role="tabpanel" aria-labelledby="tab-findings" tabindex="0" aria-busy="true" hidden>
+            <div id="findings-table" class="findings-table" hidden>
+              <table role="table">
+                <caption class="sr-only">Published findings</caption>
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th scope="col" role="columnheader">Finding</th>
+                    <th scope="col" role="columnheader" id="finding-state-heading">State</th>
+                    <th scope="col" role="columnheader">Event date</th>
+                  </tr>
+                </thead>
+                <tbody id="findings-body" role="rowgroup"></tbody>
+              </table>
+            </div>
+            <p id="findings-empty" class="empty-state">Loading investigation…</p>
+          </section>
+
+          <section id="research-view" class="document-view" role="tabpanel" aria-labelledby="tab-research" tabindex="0" hidden>
+            <div class="live-research-layout">
+              <section class="live-panel" aria-labelledby="live-scope-heading">
+                <h2 id="live-scope-heading">Search plan</h2>
+                <p id="live-scope-context" class="live-note" role="status"></p>
+                <div id="live-scope-summary" class="live-scope-summary" hidden></div>
+                <button type="button" id="live-follow-up" class="text-action" hidden>Ask a follow-up question</button>
+                <form id="live-scope-form" class="live-form" aria-labelledby="live-scope-heading">
+                  <div id="live-question-fields" class="live-form">
+                    <label for="live-question">Research question</label>
+                    <textarea id="live-question" rows="3" maxlength="4000" required></textarea>
+                    <label for="live-keywords">Keywords <span>(optional)</span></label>
+                    <input id="live-keywords" type="text" maxlength="500" placeholder="Separate with commas">
+                  </div>
+                  <details id="live-provider-options" class="live-settings">
+                    <summary>Providers <span id="live-provider-summary"></span></summary>
+                    <div class="live-fields" role="group" aria-label="Providers by role">
+                      <div><label for="live-planning">Planning</label><select id="live-planning" required></select></div>
+                      <div><label for="live-discovery">Discovery</label><select id="live-discovery" required></select></div>
+                      <div><label for="live-extraction">Extraction</label><select id="live-extraction" required></select></div>
+                      <div><label for="live-verification">Verification</label><select id="live-verification" required></select></div>
+                    </div>
+                  </details>
+                  <p class="live-note" id="live-provider-status" role="status">Checking providers…</p>
+                  <button type="button" id="live-preview" class="primary-action">Review search plan</button>
+                  <div id="live-scope-preview" class="live-preview" hidden>
+                    <h3 id="live-plan-heading" tabindex="-1">Review search plan</h3>
+                    <label for="live-queries">Search queries <span>(one per line)</span></label>
+                    <textarea id="live-queries" rows="3" required></textarea>
+                    <label for="live-goal">What to find</label>
+                    <textarea id="live-goal" rows="2" required></textarea>
+                    <label for="live-questions">Questions to answer <span>(one per line)</span></label>
+                    <textarea id="live-questions" rows="2" required></textarea>
+                    <label for="live-evidence-criteria">Evidence rules to verify <span>(optional, one per line)</span></label>
+                    <textarea id="live-evidence-criteria" rows="2" placeholder="e.g. Study type (RCT vs observational), sample size, drug &amp; dose, placebo rate, trial ID"></textarea>
+                    <div class="live-actions">
+                      <button type="submit" id="live-approve" class="primary-action">Approve &amp; search</button>
+                      <button type="button" id="live-edit-question" class="text-action">Edit question</button>
+                    </div>
+                    <details id="live-constraints" class="live-constraints">
+                      <summary>Dates, domains and exclusions</summary>
+                      <div class="live-form">
+                        <div class="live-fields">
+                          <div><label for="live-date-from">From <span>(optional)</span></label><input id="live-date-from" type="date"></div>
+                          <div><label for="live-date-to">To <span>(optional)</span></label><input id="live-date-to" type="date"></div>
+                        </div>
+                        <label class="live-checkbox"><input id="live-strict-dates" type="checkbox"> Drop sources without a machine-readable publication date</label>
+                        <label for="live-domains">Allowed domains <span>(one per line)</span></label>
+                        <textarea id="live-domains" rows="2"></textarea>
+                        <label for="live-excluded-domains">Excluded domains <span>(one per line)</span></label>
+                        <textarea id="live-excluded-domains" rows="2"></textarea>
+                        <label for="live-exclusions">Research exclusions <span>(one per line)</span></label>
+                        <textarea id="live-exclusions" rows="2"></textarea>
+                      </div>
+                    </details>
+                    <details class="live-constraints">
+                      <summary>Run limits</summary>
+                      <div class="live-fields">
+                        <div><label for="live-workers">Workers</label><select id="live-workers"><option>1</option><option>2</option><option>3</option></select></div>
+                        <div><label for="live-max-calls">Provider-call limit <span>(optional)</span></label><input id="live-max-calls" type="number" min="1" max="10000" step="1" placeholder="No limit"></div>
+                        <div><label for="live-max-network">HTTP requests, including redirects</label><input id="live-max-network" type="number" min="1" max="200" step="1" value="50"></div>
+                      </div>
+                      <label class="live-checkbox"><input id="live-propose-follow-ups" type="checkbox" checked> Suggest follow-up searches for my approval</label>
+                    </details>
+                  </div>
+                  <p id="live-action-error" class="live-error" role="alert" hidden></p>
+                </form>
+              </section>
+              <section class="live-panel" aria-labelledby="live-run-heading">
+                <header class="live-panel-header">
+                  <h2 id="live-run-heading" tabindex="-1">Run progress</h2>
+                  <button type="button" id="live-cancel" class="text-action" hidden>Cancel run</button>
+                </header>
+                <p id="live-run-status" class="live-note" role="status">Waiting for an approved scope.</p>
+                <p id="live-run-error" class="live-error" role="alert" hidden></p>
+                <section id="restore-approval" hidden aria-labelledby="restore-heading">
+                  <h3 id="restore-heading">Approval needed to resume</h3>
+                  <p class="live-note">Restored work and runs paused during the security upgrade wait here for your approval.</p>
+                  <button type="button" id="restore-review" class="text-action">Review paused work</button>
+                  <p id="restore-error" class="live-error" role="alert" hidden></p>
+                  <div id="restore-plans"></div>
+                  <template id="restore-plan-template">
+                    <article class="live-list-item">
+                      <div data-scope></div>
+                      <p data-budget></p>
+                      <h4>Remaining tasks</h4>
+                      <ul data-tasks></ul>
+                      <button type="button" data-approve class="primary-action">Approve and resume this run</button>
+                    </article>
+                  </template>
+                </section>
+                <div id="live-run-details"></div>
+                <button type="button" id="live-open-review" class="primary-action" hidden>Review evidence</button>
+                <section id="live-questions-section" hidden>
+                  <h3>Question coverage</h3>
+                  <ul id="live-question-coverage" class="live-list" role="list"></ul>
+                </section>
+                <section id="live-follow-ups-section" hidden>
+                  <h3>Proposed follow-ups</h3>
+                  <p id="live-follow-up-error" class="live-error" role="alert" hidden></p>
+                  <ul id="live-follow-ups" class="live-list" role="list"></ul>
+                </section>
+                <ul id="live-tasks" class="live-list" role="list"></ul>
+              </section>
+            </div>
+          </section>
+
+          <section id="review-view" class="document-view" role="tabpanel" aria-labelledby="tab-review" tabindex="0" hidden>
+            <header class="document-header"><h2>Review evidence</h2></header>
+            <p class="live-note">Read the exact source passage and automated evidence check before deciding whether to publish a finding.</p>
+            <p id="live-review-status" class="live-note" role="status"></p>
+            <p id="live-review-error" class="live-error" role="alert" hidden></p>
+            <section id="live-merges-section" hidden>
+              <h3>Suggested entity merges</h3>
+              <ul id="live-suggested-merges" class="live-list" role="list"></ul>
+            </section>
+            <div id="live-review-batch" hidden></div>
+            <ul id="live-review" class="live-list" role="list"></ul>
+          </section>
+
+          <section id="report-view" class="document-view" role="tabpanel" aria-labelledby="tab-report" tabindex="0" hidden>
+            <div class="document-header">
+              <h2>Evidence report</h2>
+              <div id="report-downloads" class="report-downloads" aria-label="Download full report" role="group" hidden>
+                <button type="button" id="download-json" aria-label="Download full report as JSON">JSON</button>
+                <button type="button" id="download-csv" aria-label="Download full report as CSV">CSV</button>
+                <button type="button" id="download-md" aria-label="Download full report as Markdown">Markdown</button>
+              </div>
+            </div>
+            <ul class="document-list" id="report-findings" role="list" hidden></ul>
+            <p class="empty-state" id="report-empty" role="status">Loading report…</p>
+          </section>
+
+          <section id="history-view" class="document-view" role="tabpanel" aria-labelledby="tab-history" tabindex="0" hidden>
+            <div class="document-header">
+              <h2>Investigation revisions</h2>
+            </div>
+            <ul class="document-list" id="history-revisions" role="list" hidden></ul>
+            <p class="empty-state" id="history-empty" role="status">Loading history…</p>
+          </section>
+
+          <section id="engineering-view" class="document-view" role="tabpanel" aria-labelledby="tab-engineering" tabindex="0" hidden>
+            <div class="engineering-grid" id="fixture-engineering" hidden>
+              <section aria-labelledby="engineering-trace-heading">
+                <h2 id="engineering-trace-heading">Claim trace</h2>
+                <label class="engineering-label" for="engineering-claim">Eligible finding</label>
+                <select id="engineering-claim" disabled>
+                  <option value="">Choose a finding</option>
+                </select>
+                <p class="engineering-status" id="engineering-trace-status" role="status"></p>
+                <div id="engineering-trace" class="engineering-trace" hidden></div>
+              </section>
+              <section aria-labelledby="engineering-queue-heading">
+                <h2 id="engineering-queue-heading">Worker queue</h2>
+                <p class="engineering-status" id="engineering-queue-status" role="status"></p>
+                <div id="engineering-batch" class="engineering-batch" hidden></div>
+                <ol id="engineering-timeline" class="engineering-timeline" role="list" hidden></ol>
+              </section>
+            </div>
+            <div class="engineering-grid" id="live-engineering" hidden>
+              <section aria-labelledby="live-engineering-heading">
+                <h2 id="live-engineering-heading">Worker timeline</h2>
+                <p class="engineering-status" id="live-engineering-status" role="status"></p>
+                <div class="engineering-batch" id="live-engineering-budget"></div>
+                <ol class="engineering-timeline" id="live-engineering-timeline" role="list"></ol>
+              </section>
+            </div>
+          </section>
+
+          <footer class="board-footer" id="map-legend">
+            <span class="legend-key" data-family="target" hidden><span class="legend-arrow" aria-hidden="true"></span> Announced target</span>
+            <span class="legend-key" data-family="receipt" hidden><span class="legend-arrow" aria-hidden="true"></span> Confirmed receipt</span>
+            <span class="legend-key" data-family="relationship" hidden><span class="legend-arrow" aria-hidden="true"></span> Sourced relationship</span>
+            <span class="legend-help">Select a thread to see the evidence</span>
+          </footer>
+        </section>
+
+        <aside id="evidence" class="evidence-panel" aria-labelledby="evidence-heading" hidden>
+          <header class="evidence-header">
+            <h2 id="evidence-heading" tabindex="-1">Evidence</h2>
+            <button type="button" class="close-button" id="close-evidence" aria-label="Close evidence" hidden><span aria-hidden="true">×</span></button>
+          </header>
+          <div id="evidence-content" class="evidence-content" aria-live="polite"></div>
+        </aside>
+      </div>
+    </main>
+    </div>
+    <dialog id="provider-settings-dialog" class="provider-settings-dialog" aria-labelledby="provider-settings-heading">
+      <header class="settings-header">
+        <h2 id="provider-settings-heading">Provider settings</h2>
+        <button type="button" id="close-provider-settings" class="close-button" aria-label="Close settings" autofocus><span aria-hidden="true">×</span></button>
+      </header>
+      <div class="settings-body">
+        <section aria-labelledby="settings-health-heading">
+          <div class="settings-section-header">
+            <h3 id="settings-health-heading">Local health</h3>
+            <button type="button" id="settings-refresh-health" class="settings-secondary">Refresh health</button>
+          </div>
+          <p id="settings-health-status" class="settings-note" role="status"></p>
+          <dl id="settings-health-list" class="settings-health-list"></dl>
+        </section>
+        <section id="settings-api-section" aria-labelledby="settings-api-heading" hidden>
+          <h3 id="settings-api-heading">API providers</h3>
+          <div id="settings-api-providers" class="settings-api-providers"></div>
+        </section>
+      </div>
+      <template id="settings-provider-template">
+        <details class="settings-provider">
+          <summary><span data-provider-label></span><span class="settings-status" data-provider-status></span></summary>
+          <form class="settings-provider-form" method="dialog">
+            <p class="settings-note" data-provider-source hidden></p>
+            <label>Model ID<input data-provider-model required maxlength="128" spellcheck="false" autocomplete="off" autocapitalize="none"></label>
+            <label>API key<input data-provider-key type="password" maxlength="4096" spellcheck="false" autocomplete="off" autocapitalize="none"></label>
+            <div class="settings-actions">
+              <button type="submit" class="primary-action">Save settings</button>
+              <button type="button" class="settings-secondary" data-provider-test hidden>Test API access</button>
+              <button type="button" class="text-action" data-provider-reset hidden>Reset to environment</button>
+            </div>
+            <p class="settings-note" data-provider-test-help hidden>Checks access to the configured model.</p>
+            <p class="settings-note" data-provider-feedback role="status" hidden></p>
+          </form>
+        </details>
+      </template>
+    </dialog>
+  </body>
+</html>

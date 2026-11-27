@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "source": "receipts.txt",
+  "published_on": "2026-03-03",
+  "candidates": [
+    {"id": "later-receipt", "subject": "Orbit Studio", "work": "Lantern Film", "predicate": "financing_receipt", "event_on": "2026-03-02", "money_original": "₹44 crore", "quotation": "On 2026-03-02, Orbit Studio confirmed it received ₹44 crore for Lantern Film."},
+    {"id": "sequel-receipt", "subject": "Orbit Studio", "work": "Lantern Sequel", "predicate": "financing_receipt", "event_on": "2026-03-02", "money_original": "₹12 crore", "quotation": "On 2026-03-02, Orbit Studio confirmed it received ₹12 crore for Lantern Sequel."},
+    {"id": "unapproved-target", "subject": "Orbit Studio", "work": "Lantern Film", "predicate": "financing_target", "event_on": "2026-03-02", "money_original": "up to ₹15 crore", "quotation": "On 2026-03-02, Orbit Studio announced it plans to seek up to ₹15 crore for Lantern Film."}
+  ]
+}

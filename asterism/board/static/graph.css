@@ -1,0 +1,249 @@
+.graph {
+  position: relative;
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.graph[hidden], .graph [hidden] { display: none !important; }
+
+.graph-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: var(--panel);
+}
+
+.graph-control {
+  min-width: 44px;
+  min-height: 40px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 620;
+  white-space: nowrap;
+}
+
+.graph-control:hover:not(:disabled), .graph-control[aria-pressed="true"] {
+  border-color: var(--focus);
+  background: var(--card-hover);
+}
+
+.graph-control:disabled { opacity: 0.48; }
+.graph-zoom-readout { min-width: 43px; color: var(--secondary); text-align: center; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+.graph-touch-control { display: none; margin-inline-start: auto; }
+
+.graph-viewport {
+  position: relative;
+  width: 100%;
+  height: clamp(25rem, 59vh, 43rem);
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--line);
+  border-radius: 0 0 8px 8px;
+  background:
+    radial-gradient(ellipse at 52% 44%, color-mix(in srgb, var(--focus) 7%, transparent), transparent 67%),
+    radial-gradient(circle, color-mix(in srgb, var(--dots) 80%, transparent) 1px, transparent 1px),
+    var(--canvas);
+  background-size: auto, 20px 20px, auto;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.graph-viewport:focus-visible { outline-offset: -4px; }
+.graph-viewport.allows-touch-drag { touch-action: none; }
+.graph-viewport.is-moving, .graph-viewport.is-moving * { cursor: grabbing !important; }
+.graph-viewport.is-moving .graph-pins { pointer-events: none; }
+.graph-plane { position: absolute; inset: 0 auto auto 0; transform-origin: top left; }
+.graph-wires, .graph-cards, .graph-pins { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.graph-wires { overflow: visible; }
+.graph-cards { z-index: 1; }
+.graph-pins { z-index: 2; }
+
+.graph-edge-target, .connection-target { --edge: var(--finance); }
+.graph-edge-receipt, .connection-receipt { --edge: var(--receipt); }
+.graph-edge-relationship, .connection-relationship { --edge: var(--periwinkle); }
+.graph-thread, .graph-thread-hit { fill: none; vector-effect: non-scaling-stroke; }
+.graph-thread { stroke: var(--edge); stroke-width: 1.4px; opacity: 0.75; }
+.graph-pin-leader { stroke: var(--edge); opacity: 0.55; vector-effect: non-scaling-stroke; pointer-events: none; }
+.graph-thread-target { stroke-dasharray: 5 5; }
+.graph-thread-hit { stroke: transparent; stroke-width: 17px; pointer-events: stroke; cursor: pointer; }
+.graph-edge:has(.graph-thread-hit:hover) .graph-thread { stroke-width: 2px; opacity: 1; }
+.graph-edge.is-muted :is(.graph-thread, .graph-pin-leader) { opacity: 0.24; }
+.graph-arrow-target { fill: var(--finance); }
+.graph-arrow-receipt { fill: var(--receipt); }
+.graph-arrow-relationship { fill: var(--periwinkle); }
+
+.graph-node {
+  --node-accent: var(--periwinkle);
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid color-mix(in srgb, var(--node-accent) 34%, var(--line));
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--node-accent) 5%, var(--card));
+  box-shadow: 0 2px 7px #0b101b66;
+  color: var(--text);
+  text-align: start;
+  font: inherit;
+  pointer-events: auto;
+}
+
+.graph-node.node-work { --node-accent: var(--receipt); }
+.graph-node[data-kind="person"] { --node-accent: var(--finance); }
+.graph-node[data-kind="place"], .graph-node[data-kind="concept"] { --node-accent: var(--focus); }
+.graph-node:hover, .graph-node[aria-expanded="true"] {
+  z-index: 2;
+  border-color: var(--node-accent);
+  background: var(--card-hover);
+  box-shadow: 0 0 0 1px var(--node-accent);
+}
+.graph-node:focus-visible { z-index: 3; outline-offset: 3px; }
+.graph-node.is-muted { opacity: 0.43; }
+.graph-node.is-muted:hover, .graph-node.is-muted:focus { opacity: 1; }
+.graph-node .node-media {
+  display: grid;
+  flex: 0 0 23px;
+  place-items: center;
+  align-self: stretch;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--node-accent) 9%, var(--panel));
+  color: var(--node-accent);
+}
+.graph-node.has-image .node-media { flex-basis: 38px; }
+.graph-node .node-icon { width: 11px; height: 11px; border: 1.5px solid currentColor; }
+.graph-node.node-subject .node-icon { transform: rotate(45deg) scale(0.92); }
+.graph-node.node-work .node-icon { border-radius: 2px; }
+.graph-node[data-kind="person"] .node-icon, .graph-node[data-kind="place"] .node-icon { border-radius: 50%; }
+.graph-node .node-description { display: grid; gap: 2px; min-width: 0; }
+.graph-node .node-type { color: var(--node-accent); font-size: calc(8px * min(1.15, var(--node-label-scale, 1))); font-weight: 650; letter-spacing: 0.04em; line-height: 1; text-transform: uppercase; }
+.graph-node .node-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--text); font-size: calc(12.8px * var(--node-label-scale, 1)); font-weight: 640; line-height: 1.12; overflow-wrap: anywhere; }
+.graph-node .node-image { width: 100%; height: 100%; object-fit: cover; object-position: 53% 59%; }
+.graph-node .node-image-label { color: var(--secondary); font-size: 7.2px; line-height: 1.1; }
+
+.graph-claim {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: var(--graph-pin-size);
+  height: var(--graph-pin-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--edge);
+  font: inherit;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+
+.graph-claim.is-unplaced { pointer-events: none; }
+.graph-claim.is-unplaced:not(:focus-visible) > * { visibility: hidden; }
+.graph-claim:hover, .graph-claim:focus, .graph-claim[aria-pressed="true"] { z-index: 4; }
+.graph-claim-pin { width: 8px; height: 8px; border: 1.4px solid var(--edge); border-radius: 100%; background: var(--canvas); box-shadow: 0 0 0 2px var(--canvas); }
+.connection-receipt .graph-claim-pin { background: var(--receipt); }
+.graph-claim.is-muted { opacity: 0.34; }
+.graph-claim.is-muted:hover, .graph-claim.is-muted:focus, .graph-claim[aria-pressed="true"] { opacity: 1; }
+.graph-claim:hover .graph-claim-pin, .graph-claim:focus-visible .graph-claim-pin, .graph-claim[aria-pressed="true"] .graph-claim-pin { width: 11px; height: 11px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--edge) 32%, var(--canvas)); }
+.graph-claim:focus-visible { outline-offset: -5px; }
+.graph-claim-label {
+  display: none;
+  position: absolute;
+  isolation: isolate;
+  top: calc(50% + 9px);
+  left: 50%;
+  min-width: max-content;
+  transform: translateX(-50%);
+  align-items: center;
+  gap: 3px;
+  padding: 5px 7px;
+  border: 1px solid color-mix(in srgb, var(--edge) 45%, var(--line));
+  border-radius: 5px;
+  background: var(--card);
+  pointer-events: none;
+  color: var(--edge);
+  text-align: center;
+  font-size: 0.73rem;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.graph-claim-amount { color: var(--text); font-size: 0.79rem; font-weight: 650; }
+.connection-relationship .graph-claim-label { width: max-content; min-width: 0; max-width: 16rem; white-space: normal; overflow-wrap: anywhere; }
+.graph-claim:hover .graph-claim-label, .graph-claim:focus-visible .graph-claim-label, .graph-claim[aria-pressed="true"] .graph-claim-label,
+.graph-viewport.is-detail .graph-claim:not(.is-muted) .graph-claim-label { display: grid; }
+
+.graph-neighborhood {
+  min-width: 0;
+  margin-block-start: 10px;
+  padding: 8px 10px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+}
+.graph-neighborhood-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.graph-neighborhood-heading h3 { font-size: .9rem; overflow-wrap: anywhere; }
+.graph-neighborhood-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 4px 7px; margin: 6px 0 0; max-height: 12rem; overflow: auto; padding: 3px; list-style: none; }
+.graph-neighborhood-list li { min-width: 0; }
+.graph-neighbor-claim {
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 47px;
+  padding: 4px 7px;
+  border: 1px solid var(--line);
+  border-inline-start: 2px solid var(--edge);
+  border-radius: 5px;
+  background: var(--card);
+  color: var(--text);
+  text-align: start;
+  font: inherit;
+  font-size: .8rem;
+}
+.graph-neighbor-claim span { color: var(--edge); font-size: .72rem; overflow-wrap: anywhere; }
+.graph-neighbor-claim:hover, .graph-neighbor-claim[aria-pressed="true"] { background: var(--card-hover); border-color: var(--edge); }
+
+@media (pointer: coarse), (max-width: 42rem) {
+  .graph-touch-control { display: inline-block; }
+  .graph-control { min-height: 44px; }
+  .graph-viewport { height: clamp(20rem, 52vh, 29rem); }
+  .graph-node::after { position: absolute; inset: -13px 1px; content: ""; }
+  .graph-viewport.is-detail .graph-claim:not(.is-muted) .graph-claim-label { display: none; }
+  .graph-claim:focus-visible .graph-claim-label, .graph-claim[aria-pressed="true"] .graph-claim-label { display: grid !important; }
+}
+
+.graph-neighborhood-controls { display: flex; flex-wrap: wrap; justify-content: end; gap: 5px; }
+.has-path .graph-node:not(.is-traced) { opacity: .29; }
+.has-path .graph-node:not(.is-traced):hover, .has-path .graph-node:not(.is-traced):focus { opacity: 1; }
+.has-path .graph-edge:not(.is-traced) :is(.graph-thread, .graph-pin-leader) { opacity: .16; }
+.has-path .graph-claim:not(.is-traced) { opacity: .22; }
+.has-path .graph-claim:not(.is-traced):hover, .has-path .graph-claim:not(.is-traced):focus { opacity: 1; }
+.has-path .graph-node.is-traced { opacity: 1; border-color: var(--node-accent); box-shadow: 0 0 0 1px var(--node-accent); }
+.has-path .graph-edge.is-traced .graph-thread { opacity: 1; stroke-width: 2.4px; }
+.has-path .graph-claim.is-traced { z-index: 3; opacity: 1; }
+.has-path .graph-claim.is-traced:hover, .has-path .graph-claim.is-traced:focus { z-index: 5; }
+.has-path .graph-claim.is-traced .graph-claim-pin {
+  display: grid;
+  width: 19px;
+  height: 19px;
+  place-items: center;
+  background: var(--edge);
+  color: var(--ink);
+  font-size: .72rem;
+  font-weight: 800;
+  line-height: 1;
+}

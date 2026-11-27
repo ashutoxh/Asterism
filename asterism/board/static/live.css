@@ -1,0 +1,100 @@
+/* Live research controls use the board's existing colors and button styles. */
+.investigation-fields { display: grid; }
+.investigation-form textarea,
+.live-form :is(input, textarea, select),
+.live-review-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--control-line);
+  border-radius: 6px;
+  background: var(--canvas);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.4;
+}
+
+.investigation-form textarea { margin: 0 0 10px; background: var(--panel); }
+.investigation-form textarea, .live-form textarea, .live-review-form textarea { resize: vertical; }
+
+.live-research-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.live-panel {
+  min-width: 0;
+  padding: clamp(12px, 2vw, 20px);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--card);
+}
+
+.live-panel h2 { font-size: 1.1rem; }
+.live-panel h3, .live-candidate h3 { font-size: .875rem; }
+.live-panel-header, .live-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+#live-review-batch .live-actions button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.live-panel-header { justify-content: space-between; }
+.live-note { margin-block: 5px 10px; color: var(--secondary); font-size: .8125rem; overflow-wrap: anywhere; }
+.live-error { padding: 8px 0; color: var(--warning); font-size: .875rem; overflow-wrap: anywhere; }
+.live-form, .live-preview, .live-review-form { display: grid; gap: 7px; }
+.live-form label, .live-review-form label { font-size: .875rem; font-weight: 650; }
+.live-form label span { color: var(--secondary); font-weight: 400; }
+.live-form :is(input, select), .live-review-form button { min-height: 42px; }
+.live-form :is(textarea, input, select):disabled { opacity: .65; }
+.live-form > button { justify-self: start; }
+.live-form > :is(textarea, input) { margin-bottom: 3px; }
+.live-settings, .live-preview {
+  min-width: 0;
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.live-settings summary { color: var(--focus); font-size: .875rem; font-weight: 650; cursor: pointer; }
+.live-settings summary span { margin-inline-start: 6px; color: var(--secondary); font-weight: 400; overflow-wrap: anywhere; }
+.live-settings .live-fields { margin-top: 9px; }
+.live-preview { background: var(--panel); gap: 8px; }
+.live-preview .live-actions { margin-top: 6px; }
+.live-constraints { margin-top: 5px; border-block: 1px solid var(--line); }
+.live-constraints summary { padding-block: 8px; color: var(--focus); font-size: .875rem; cursor: pointer; }
+.live-constraints > :is(.live-form, .live-fields) { padding-bottom: 8px; }
+.live-checkbox { display: flex; align-items: center; gap: 8px; padding: 6px 0 10px; font-weight: 500; }
+.live-checkbox input { width: auto; min-height: auto; }
+.live-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr)); gap: 8px; }
+.live-fields > div { display: grid; gap: 4px; min-width: 0; }
+
+.live-scope-summary { margin-bottom: 10px; }
+.live-scope-details { color: var(--secondary); font-size: .875rem; overflow-wrap: anywhere; }
+.live-scope-details h3 { margin-top: 10px; color: var(--text); }
+.live-scope-details ul { margin: 4px 0 0; padding-inline-start: 18px; }
+.live-role-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 5px 12px; }
+.live-role-summary dt { color: var(--text); }
+
+.live-list { display: grid; gap: 7px; margin: 8px 0 0; padding: 0; list-style: none; }
+.live-list-item { padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); overflow-wrap: anywhere; }
+#live-tasks .live-list-item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 9px; font-size: .875rem; }
+#live-tasks .live-list-item small { color: var(--secondary); flex-basis: 100%; }
+.live-task-state, .live-review-state { color: var(--receipt); font-size: .8125rem; }
+.live-candidate summary { cursor: pointer; font-weight: 640; }
+.live-review-state { display: inline-block; margin-inline-start: 8px; }
+.live-candidate details[open] > summary { margin-bottom: 12px; }
+.live-quotation { margin: 5px 0 8px; padding: 8px 10px; border-inline-start: 2px solid var(--periwinkle); white-space: pre-wrap; color: var(--text); }
+.live-supporting-span { border-inline-start-color: var(--control-line); font-size: .84rem; }
+.live-supporting-span[data-role="qualification"] { border-inline-start-color: var(--finance); }
+.live-qualification { color: var(--finance); }
+.live-source { display: inline-block; color: var(--focus); }
+.live-review-form { max-width: 33rem; margin-top: 12px; }
+.live-review-form textarea { min-height: 60px; }
+
+.legend-key[data-family="relationship"] { --edge: var(--periwinkle); --edge-stroke: solid; }
+.state-label[data-family="relationship"] { color: var(--periwinkle); }
+.evidence-panel[data-family="relationship"] .excerpt blockquote { border-inline-start-color: var(--periwinkle); }
+#live-engineering .engineering-lease[data-lease="running"] { color: var(--receipt); }
+#live-engineering .engineering-lease:is([data-lease="uncertain"], [data-lease="failed"]) { color: var(--warning); }
+
+@media (min-width: 82rem) {
+  .live-research-layout { grid-template-columns: minmax(0, 1.4fr) minmax(0, .85fr); }
+}

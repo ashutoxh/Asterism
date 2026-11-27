@@ -1,0 +1,9 @@
+.venv/
+.asterism/
+.idea/
+.env
+.env.*
+.ruff_cache/
+__pycache__/
+*.py[cod]
+.DS_Store
